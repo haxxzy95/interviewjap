@@ -1,0 +1,14 @@
+{
+  "name": "日語面接学習",
+  "short_name": "面接学習",
+  "description": "日語面試学習アプリ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e8e2f5",
+  "theme_color": "#e8e2f5",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

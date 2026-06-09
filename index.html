@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#e8e2f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="light-content">
+<meta name="apple-mobile-web-app-title" content="面接学習">
+<link rel="manifest" href="manifest.json">
+<title>日語面接学習</title>
+<style>
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Glassmorphism Light Palette */
+  --bg-from:    #e8e2f5;
+  --bg-to:      #c8d4f0;
+  --glass:      rgba(255,255,255,0.55);
+  --glass-dark: rgba(255,255,255,0.35);
+  --glass-deep: rgba(255,255,255,0.20);
+  --border:     rgba(255,255,255,0.80);
+  --border-soft:rgba(255,255,255,0.50);
+  --blur:       blur(20px);
+  --blur-sm:    blur(12px);
+
+  /* Colors */
+  --accent:     #7b5ea7;
+  --accent2:    #a78fd4;
+  --accent-btn: rgba(123,94,167,0.90);
+  --text:       #3d3a50;
+  --text2:      #6b6885;
+  --text3:      #9b98b0;
+  --green:      #4caf80;
+  --red:        #e05c6a;
+  --gold:       #c49a3c;
+
+  /* Shape */
+  --radius:     18px;
+  --radius-sm:  12px;
+  --shadow:     0 4px 24px rgba(100,80,160,0.12);
+  --shadow-sm:  0 2px 12px rgba(100,80,160,0.08);
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  color: var(--text);
+  overscroll-behavior: none;
+}
+
+body {
+  background: linear-gradient(145deg, var(--bg-from) 0%, var(--bg-to) 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* ── Glass mixin ── */
+.glass {
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.glass-sm {
+  background: var(--glass-dark);
+  backdrop-filter: var(--blur-sm);
+  -webkit-backdrop-filter: var(--blur-sm);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Layout ── */
+#app { display: flex; flex-direction: column; min-height: 100vh; }
+
+header {
+  background: rgba(255,255,255,0.60);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-title { flex: 1; }
+.header-title h1 {
+  font-size: 16px; font-weight: 700;
+  color: var(--text); letter-spacing: 0.02em;
+}
+.header-title p { font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+.back-btn {
+  background: var(--glass-dark);
+  backdrop-filter: var(--blur-sm);
+  -webkit-backdrop-filter: var(--blur-sm);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  color: var(--accent);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; padding: 6px 14px;
+  display: none; align-items: center; gap: 4px;
+  white-space: nowrap;
+}
+.back-btn.visible { display: flex; }
+
+main {
+  flex: 1;
+  padding: 16px;
+  max-width: 580px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ── Home Hero ── */
+.home-hero {
+  text-align: center;
+  padding: 28px 0 20px;
+}
+.hero-badge {
+  display: inline-block;
+  background: var(--glass-dark);
+  backdrop-filter: var(--blur-sm);
+  -webkit-backdrop-filter: var(--blur-sm);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+}
+.home-hero .jp-title {
+  font-size: 30px; font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.home-hero .sub { font-size: 13px; color: var(--text2); }
+
+/* ── Tab Bar ── */
+.tab-bar {
+  background: var(--glass-dark);
+  backdrop-filter: var(--blur-sm);
+  -webkit-backdrop-filter: var(--blur-sm);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.tab-btn {
+  flex: 1; padding: 8px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tab-btn.active {
+  background: rgba(255,255,255,0.80);
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(100,80,160,0.12);
+}
+
+/* ── Unit Cards ── */
+.unit-list { display: flex; flex-direction: column; gap: 8px; }
+
+.unit-card {
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+}
+.unit-card:active { transform: scale(0.98); opacity: 0.85; }
+
+.unit-num {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: rgba(123,94,167,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800;
+  color: var(--accent);
+  flex-shrink: 0;
+  border: 1px solid rgba(123,94,167,0.20);
+}
+.unit-num.specialist {
+  background: rgba(196,154,60,0.12);
+  color: var(--gold);
+  border-color: rgba(196,154,60,0.25);
+}
+
+.unit-info { flex: 1; min-width: 0; }
+.unit-info .q-jp  {
+  font-size: 14px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--text);
+}
+.unit-info .q-zh  { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.unit-arrow { color: var(--text3); font-size: 16px; }
+
+/* ── Mode Select ── */
+.mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.mode-card {
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 14px;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+}
+.mode-card:active { transform: scale(0.96); }
+.mode-icon { font-size: 26px; margin-bottom: 8px; }
+.mode-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.mode-desc { font-size: 11px; color: var(--text2); margin-top: 3px; }
+
+/* ── Unit Preview ── */
+.preview-card {
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.preview-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.50);
+  font-size: 13px; font-weight: 700; color: var(--accent);
+}
+.preview-row {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.40);
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.preview-row:last-child { border-bottom: none; }
+.preview-num { font-size: 11px; color: var(--text3); min-width: 18px; margin-top: 2px; }
+.preview-text .s-jp { font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--text); }
+.preview-text .s-zh { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* ── Progress ── */
+.progress-wrap { margin-bottom: 16px; }
+.progress-bar {
+  height: 4px;
+  background: rgba(123,94,167,0.15);
+  border-radius: 2px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+.progress-label {
+  text-align: right;
+  font-size: 11px; color: var(--text2);
+  margin-top: 4px;
+}
+
+/* ── Sentence Card ── */
+.sentence-card {
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.sentence-jp {
+  padding: 22px 20px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--text);
+  border-bottom: 1px solid rgba(255,255,255,0.50);
+}
+
+.sentence-actions {
+  display: flex;
+}
+.sentence-actions button {
+  flex: 1; padding: 12px 8px;
+  background: none; border: none;
+  border-right: 1px solid rgba(255,255,255,0.50);
+  color: var(--text2); font-size: 12px;
+  cursor: pointer;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  transition: background 0.15s;
+  font-family: inherit;
+}
+.sentence-actions button:last-child { border-right: none; }
+.sentence-actions button:active { background: rgba(123,94,167,0.08); }
+.sentence-actions .icon { font-size: 18px; }
+
+/* ── Detail sections ── */
+.detail-block {
+  background: rgba(255,255,255,0.35);
+  border-top: 1px solid rgba(255,255,255,0.50);
+  padding: 14px 16px;
+}
+
+.detail-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.translation {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+.grammar-item {
+  background: rgba(255,255,255,0.60);
+  border: 1px solid rgba(255,255,255,0.80);
+  border-left: 3px solid var(--accent2);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.grammar-item:last-child { margin-bottom: 0; }
+.grammar-point { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.grammar-exp   { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+.word-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.word-chip {
+  background: rgba(255,255,255,0.65);
+  border: 1px solid rgba(255,255,255,0.85);
+  border-radius: 20px;
+  padding: 5px 10px;
+  display: flex; align-items: center; gap: 5px;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(100,80,160,0.06);
+}
+.word-jp      { font-size: 13px; font-weight: 600; color: var(--text); }
+.word-reading { font-size: 10px; color: var(--accent); }
+.word-zh      { font-size: 11px; color: var(--text2); }
+
+/* ── Nav buttons ── */
+.sentence-nav {
+  display: flex; gap: 10px; margin-top: 4px;
+}
+.nav-btn {
+  flex: 1; padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--glass);
+  backdrop-filter: var(--blur-sm);
+  -webkit-backdrop-filter: var(--blur-sm);
+  color: var(--text); font-size: 14px; font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.nav-btn.primary {
+  background: var(--accent-btn);
+  border-color: transparent;
+  color: #fff;
+}
+.nav-btn:active { transform: scale(0.97); }
+
+/* ── Full Mode ── */
+.full-card {
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.full-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.50);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.full-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.play-all-btn {
+  background: var(--accent-btn);
+  border: none; border-radius: 20px;
+  color: #fff; font-size: 12px; font-weight: 600;
+  padding: 7px 14px; cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  font-family: inherit;
+}
+.full-row {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.40);
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.full-row:last-child { border-bottom: none; }
+.full-num { font-size: 11px; color: var(--text3); min-width: 18px; margin-top: 2px; }
+.full-content { flex: 1; }
+.full-jp { font-size: 14px; font-weight: 500; line-height: 1.6; color: var(--text); }
+.full-zh { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.play-sm {
+  background: rgba(123,94,167,0.10);
+  border: 1px solid rgba(123,94,167,0.20);
+  border-radius: 50%;
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px; flex-shrink: 0;
+  transition: all 0.15s;
+}
+.play-sm:active { background: rgba(123,94,167,0.20); }
+
+/* ── Flashcard ── */
+.flashcard-wrap {
+  perspective: 1000px;
+  margin-bottom: 16px;
+}
+.flashcard {
+  position: relative; min-height: 200px;
+  transform-style: preserve-3d;
+  transition: transform 0.45s ease;
+  cursor: pointer;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+
+.card-face {
+  position: absolute; inset: 0;
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 24px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.card-back { transform: rotateY(180deg); }
+
+.card-tag {
+  font-size: 9px; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--text3);
+  margin-bottom: 12px; font-weight: 600;
+}
+.card-word-jp { font-size: 28px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+.card-reading  { font-size: 16px; color: var(--accent); margin-bottom: 6px; }
+.card-zh       { font-size: 18px; color: var(--text2); }
+.card-hint     { font-size: 11px; color: var(--text3); margin-top: 14px; }
+
+.fc-controls { display: flex; gap: 10px; margin-bottom: 12px; }
+.fc-btn {
+  flex: 1; padding: 13px;
+  border-radius: var(--radius);
+  border: none; font-size: 14px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  transition: all 0.2s;
+}
+.fc-btn.know   { background: rgba(76,175,128,0.85); color: #fff; }
+.fc-btn.unsure { background: rgba(224,92,106,0.85); color: #fff; }
+.fc-btn:active { transform: scale(0.97); }
+
+.fc-counter {
+  text-align: center; font-size: 12px; color: var(--text2);
+}
+
+/* ── Quiz ── */
+.quiz-q-card {
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 20px;
+  text-align: center;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.quiz-word { font-size: 30px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+.quiz-hint { font-size: 12px; color: var(--text2); }
+
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  background: var(--glass);
+  backdrop-filter: var(--blur-sm);
+  -webkit-backdrop-filter: var(--blur-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px 18px;
+  font-size: 15px; font-weight: 500;
+  cursor: pointer; text-align: left;
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.quiz-opt:active   { transform: scale(0.98); }
+.quiz-opt.correct  { background: rgba(76,175,128,0.25); border-color: rgba(76,175,128,0.60); color: #2d7a56; }
+.quiz-opt.wrong    { background: rgba(224,92,106,0.20); border-color: rgba(224,92,106,0.50); color: #b03040; }
+
+/* ── Utilities ── */
+.screen { display: none; }
+.screen.active { display: block; }
+.hidden { display: none !important; }
+
+.empty {
+  text-align: center; padding: 48px 20px;
+  color: var(--text3); font-size: 14px;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(123,94,167,0.25); border-radius: 2px; }
+
+/* ── iOS safe area ── */
+main { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <button class="back-btn" id="backBtn" onclick="goBack()">
+      <span>‹</span><span id="backLabel">戻る</span>
+    </button>
+    <div class="header-title">
+      <h1 id="headerTitle">日語面接学習</h1>
+      <p  id="headerSub">Interview Japanese</p>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HOME -->
+    <div id="screen-home" class="screen active">
+      <div class="home-hero">
+        <div class="hero-badge">INTERVIEW JAPANESE</div>
+        <div class="jp-title">面接学習</div>
+        <div class="sub">全 <span id="totalCount">0</span> 問 · 通用題 + 専門題</div>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="filterUnits('all',this)">すべて</button>
+        <button class="tab-btn" onclick="filterUnits('general',this)">通用題</button>
+        <button class="tab-btn" onclick="filterUnits('specialist',this)">専門題</button>
+      </div>
+
+      <div class="unit-list" id="unitList"></div>
+    </div>
+
+    <!-- UNIT (mode select) -->
+    <div id="screen-unit" class="screen">
+      <div class="mode-grid">
+        <div class="mode-card" onclick="startMode('sentence')">
+          <div class="mode-icon">📖</div>
+          <div class="mode-name">逐句学習</div>
+          <div class="mode-desc">文法・発音つき</div>
+        </div>
+        <div class="mode-card" onclick="startMode('full')">
+          <div class="mode-icon">🎧</div>
+          <div class="mode-name">全文学習</div>
+          <div class="mode-desc">まとめて聞く</div>
+        </div>
+        <div class="mode-card" onclick="startMode('flashcard')">
+          <div class="mode-icon">🃏</div>
+          <div class="mode-name">単語カード</div>
+          <div class="mode-desc">フラッシュカード</div>
+        </div>
+        <div class="mode-card" onclick="startMode('quiz')">
+          <div class="mode-icon">✏️</div>
+          <div class="mode-name">選択問題</div>
+          <div class="mode-desc">4択クイズ</div>
+        </div>
+      </div>
+      <div id="unitPreview"></div>
+    </div>
+
+    <!-- SENTENCE -->
+    <div id="screen-sentence" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill" id="sentProgress"></div>
+        </div>
+        <div class="progress-label" id="sentLabel"></div>
+      </div>
+      <div id="sentContent"></div>
+      <div class="sentence-nav">
+        <button class="nav-btn" id="prevBtn" onclick="prevSent()">‹ 前へ</button>
+        <button class="nav-btn primary" id="nextBtn" onclick="nextSent()">次へ ›</button>
+      </div>
+    </div>
+
+    <!-- FULL -->
+    <div id="screen-full" class="screen">
+      <div id="fullContent"></div>
+    </div>
+
+    <!-- FLASHCARD -->
+    <div id="screen-flashcard" class="screen">
+      <div class="flashcard-wrap" onclick="flipCard()">
+        <div class="flashcard" id="flashcard">
+          <div class="card-face" id="cardFront"></div>
+          <div class="card-face card-back" id="cardBack"></div>
+        </div>
+      </div>
+      <div class="fc-controls">
+        <button class="fc-btn unsure" onclick="fcAns(false)">もう一度</button>
+        <button class="fc-btn know"   onclick="fcAns(true)">わかった ✓</button>
+      </div>
+      <div class="fc-counter" id="fcCounter"></div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="screen-quiz" class="screen">
+      <div class="quiz-q-card">
+        <div class="quiz-word" id="quizWord"></div>
+        <div class="quiz-hint" id="quizHint"></div>
+      </div>
+      <div class="quiz-options" id="quizOpts"></div>
+      <div class="fc-counter" style="margin-top:14px" id="quizCounter"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ─── State ─── */
+let data = null, allWords = [];
+let currentUnit = null, currentFilter = 'all';
+let sentIdx = 0, expanded = new Set();
+let fcWords = [], fcIdx = 0, fcKnow = 0, fcFlipped = false;
+let quizWords = [], quizIdx = 0, quizScore = 0, quizDone = false;
+const stack = ['home'];
+
+/* ─── Init ─── */
+async function init() {
+  try {
+    const r = await fetch('data/content.json');
+    data = await r.json();
+    allWords = extractWords(data.units);
+    document.getElementById('totalCount').textContent = data.units.length;
+    renderList('all');
+  } catch(e) {
+    document.getElementById('unitList').innerHTML =
+      '<div class="empty">データを読み込めませんでした</div>';
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+}
+
+function extractWords(units) {
+  const m = {};
+  units.forEach(u => u.sentences.forEach(s =>
+    s.words.forEach(w => { m[w.jp] = w; })
+  ));
+  return Object.values(m);
+}
+
+/* ─── List ─── */
+function filterUnits(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList(cat);
+}
+
+function renderList(cat) {
+  const units = cat === 'all' ? data.units : data.units.filter(u => u.category === cat);
+  document.getElementById('unitList').innerHTML = units.map(u => {
+    const num = u.id.split('-')[1];
+    const sp  = u.category === 'specialist';
+    return `<div class="unit-card" onclick="openUnit('${u.id}')">
+      <div class="unit-num ${sp ? 'specialist' : ''}">${num}</div>
+      <div class="unit-info">
+        <div class="q-jp">${u.question_jp}</div>
+        <div class="q-zh">${u.question_zh}</div>
+      </div>
+      <div class="unit-arrow">›</div>
+    </div>`;
+  }).join('');
+}
+
+/* ─── Navigation ─── */
+function showScreen(id, title, sub, showBack, backLbl) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.getElementById('headerTitle').textContent = title || '日語面接学習';
+  document.getElementById('headerSub').textContent   = sub  || 'Interview Japanese';
+  const bb = document.getElementById('backBtn');
+  if (showBack) { bb.classList.add('visible'); document.getElementById('backLabel').textContent = backLbl || '戻る'; }
+  else bb.classList.remove('visible');
+  window.scrollTo(0,0);
+}
+
+function goBack() {
+  stack.pop();
+  const prev = stack[stack.length - 1];
+  if (prev === 'home') showScreen('home','日語面接学習','Interview Japanese',false);
+  else if (prev === 'unit') openUnit(currentUnit.id, false);
+}
+
+function openUnit(id, push = true) {
+  currentUnit = data.units.find(u => u.id === id);
+  if (!currentUnit) return;
+  if (push) stack.push('unit');
+  const sp = currentUnit.category === 'specialist';
+  showScreen('unit', currentUnit.question_jp, currentUnit.question_zh, true,
+    currentFilter === 'all' ? 'すべて' : (sp ? '専門題' : '通用題'));
+
+  document.getElementById('unitPreview').innerHTML =
+    `<div class="preview-card">
+      <div class="preview-header">問題概要</div>
+      ${currentUnit.sentences.map((s,i) =>
+        `<div class="preview-row">
+          <div class="preview-num">${i+1}</div>
+          <div class="preview-text">
+            <div class="s-jp">${s.jp}</div>
+            <div class="s-zh">${s.zh}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+/* ─── Modes ─── */
+function startMode(mode) {
+  stack.push(mode);
+  const sp = currentUnit.category === 'specialist';
+  const cat = sp ? '専門題' : '通用題';
+  expanded.clear();
+
+  if (mode === 'sentence') {
+    sentIdx = 0;
+    showScreen('sentence', currentUnit.question_jp, cat + ' · 逐句学習', true, '問題');
+    renderSent();
+
+  } else if (mode === 'full') {
+    showScreen('full', currentUnit.question_jp, cat + ' · 全文学習', true, '問題');
+    renderFull();
+
+  } else if (mode === 'flashcard') {
+    const ws = dedupWords(currentUnit);
+    fcWords = shuffle([...ws]); fcIdx = 0; fcKnow = 0; fcFlipped = false;
+    showScreen('flashcard', currentUnit.question_jp, cat + ' · 単語カード', true, '問題');
+    renderFC();
+
+  } else if (mode === 'quiz') {
+    const ws = dedupWords(currentUnit);
+    quizWords = shuffle([...ws]); quizIdx = 0; quizScore = 0; quizDone = false;
+    showScreen('quiz', currentUnit.question_jp, cat + ' · 選択問題', true, '問題');
+    renderQuiz();
+  }
+}
+
+function dedupWords(unit) {
+  const m = {};
+  unit.sentences.forEach(s => s.words.forEach(w => { m[w.jp] = w; }));
+  return Object.values(m);
+}
+
+/* ─── Sentence ─── */
+function renderSent() {
+  const ss = currentUnit.sentences;
+  const s  = ss[sentIdx];
+  const pct = ((sentIdx+1)/ss.length*100).toFixed(0);
+  document.getElementById('sentProgress').style.width = pct + '%';
+  document.getElementById('sentLabel').textContent = `${sentIdx+1} / ${ss.length}`;
+
+  const isEx = expanded.has(s.id);
+  document.getElementById('sentContent').innerHTML =
+    `<div class="sentence-card">
+      <div class="sentence-jp">${s.jp}</div>
+      <div class="sentence-actions">
+        <button onclick="speak('${esc(s.jp)}')">
+          <span class="icon">🔊</span><span>発音</span>
+        </button>
+        <button onclick="toggleEx('${s.id}')">
+          <span class="icon">${isEx ? '▲' : '▼'}</span>
+          <span>${isEx ? '閉じる' : '詳細'}</span>
+        </button>
+      </div>
+      ${isEx ? `
+      <div class="detail-block">
+        <div class="detail-label">中文翻訳</div>
+        <div class="translation">${s.zh}</div>
+      </div>
+      ${s.grammar.length ? `
+      <div class="detail-block">
+        <div class="detail-label">文法ポイント</div>
+        ${s.grammar.map(g =>
+          `<div class="grammar-item">
+            <div class="grammar-point">${g.point}</div>
+            <div class="grammar-exp">${g.explanation}</div>
+          </div>`).join('')}
+      </div>` : ''}
+      ${s.words.length ? `
+      <div class="detail-block">
+        <div class="detail-label">単語</div>
+        <div class="word-chips">
+          ${s.words.map(w =>
+            `<div class="word-chip" onclick="speak('${esc(w.jp)}')">
+              <span class="word-jp">${w.jp}</span>
+              <span class="word-reading">${w.reading}</span>
+              <span class="word-zh">${w.zh}</span>
+            </div>`).join('')}
+        </div>
+      </div>` : ''}
+      ` : ''}
+    </div>`;
+
+  document.getElementById('prevBtn').style.opacity = sentIdx === 0 ? '0.4' : '1';
+  document.getElementById('nextBtn').textContent =
+    sentIdx === ss.length - 1 ? '完了 ✓' : '次へ ›';
+}
+
+function toggleEx(id) {
+  if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+  renderSent();
+}
+function prevSent() { if (sentIdx > 0) { sentIdx--; expanded.clear(); renderSent(); } }
+function nextSent() {
+  const len = currentUnit.sentences.length;
+  if (sentIdx < len-1) { sentIdx++; expanded.clear(); renderSent(); }
+  else goBack();
+}
+
+/* ─── Full ─── */
+function renderFull() {
+  document.getElementById('fullContent').innerHTML =
+    `<div class="full-card">
+      <div class="full-header">
+        <div class="full-title">${currentUnit.question_zh}</div>
+        <button class="play-all-btn" onclick="speakAll()">▶ 全文</button>
+      </div>
+      ${currentUnit.sentences.map((s,i) =>
+        `<div class="full-row">
+          <div class="full-num">${i+1}</div>
+          <div class="full-content">
+            <div class="full-jp">${s.jp}</div>
+            <div class="full-zh">${s.zh}</div>
+          </div>
+          <div class="play-sm" onclick="event.stopPropagation();speak('${esc(s.jp)}')">🔊</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function speakAll() {
+  const ss = currentUnit.sentences;
+  let i = 0;
+  function next() {
+    if (i >= ss.length) return;
+    const u = new SpeechSynthesisUtterance(ss[i].jp);
+    u.lang = 'ja-JP'; u.rate = 0.88;
+    u.onend = () => { i++; setTimeout(next, 350); };
+    window.speechSynthesis.speak(u);
+  }
+  window.speechSynthesis.cancel(); next();
+}
+
+/* ─── Flashcard ─── */
+function renderFC() {
+  if (fcIdx >= fcWords.length) {
+    document.getElementById('cardFront').innerHTML =
+      `<div class="card-tag">完了</div>
+       <div class="card-word-jp">✓</div>
+       <div class="card-zh">${fcKnow} / ${fcWords.length} 覚えた</div>`;
+    document.getElementById('cardBack').innerHTML = '';
+    document.getElementById('fcCounter').textContent = '完了！';
+    return;
+  }
+  const w = fcWords[fcIdx];
+  fcFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('cardFront').innerHTML =
+    `<div class="card-tag">単語 ${fcIdx+1} / ${fcWords.length}</div>
+     <div class="card-word-jp">${w.jp}</div>
+     <div class="card-hint">タップして答えを見る</div>`;
+  document.getElementById('cardBack').innerHTML =
+    `<div class="card-tag">読み方・意味</div>
+     <div class="card-reading">${w.reading}</div>
+     <div class="card-zh">${w.zh}</div>`;
+  document.getElementById('fcCounter').textContent = `覚えた: ${fcKnow} / ${fcWords.length}`;
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', fcFlipped);
+  if (fcFlipped) speak(fcWords[fcIdx].jp);
+}
+
+function fcAns(know) {
+  if (know) fcKnow++;
+  fcIdx++;
+  renderFC();
+}
+
+/* ─── Quiz ─── */
+function renderQuiz() {
+  if (quizIdx >= quizWords.length) {
+    document.getElementById('quizWord').textContent = '完了 ✓';
+    document.getElementById('quizHint').textContent = `正解: ${quizScore} / ${quizWords.length}`;
+    document.getElementById('quizOpts').innerHTML = '';
+    return;
+  }
+  const w = quizWords[quizIdx]; quizDone = false;
+  document.getElementById('quizWord').textContent = w.jp;
+  document.getElementById('quizHint').textContent = '中国語の意味は？';
+  document.getElementById('quizCounter').textContent =
+    `${quizIdx+1} / ${quizWords.length}  正解: ${quizScore}`;
+
+  const pool   = allWords.filter(x => x.jp !== w.jp);
+  const wrong  = shuffle(pool).slice(0,3).map(x => x.zh);
+  const opts   = shuffle([w.zh, ...wrong]);
+
+  document.getElementById('quizOpts').innerHTML = opts.map(o =>
+    `<button class="quiz-opt" onclick="answerQuiz('${esc(o)}','${esc(w.zh)}')">${o}</button>`
+  ).join('');
+}
+
+function answerQuiz(chosen, correct) {
+  if (quizDone) return; quizDone = true;
+  if (chosen === correct) quizScore++;
+  document.querySelectorAll('.quiz-opt').forEach(b => {
+    if (b.textContent === correct) b.classList.add('correct');
+    else if (b.textContent === chosen) b.classList.add('wrong');
+    b.style.pointerEvents = 'none';
+  });
+  setTimeout(() => { quizIdx++; renderQuiz(); }, 1100);
+}
+
+/* ─── TTS ─── */
+function speak(txt) {
+  if (!txt) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = 'ja-JP'; u.rate = 0.88;
+  window.speechSynthesis.speak(u);
+}
+
+/* ─── Utils ─── */
+function shuffle(a) {
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function esc(s) { return (s||'').replace(/'/g,"\\'").replace(/\n/g,' '); }
+
+init();
+</script>
+</body>
+</html>
